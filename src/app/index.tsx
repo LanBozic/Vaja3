@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
     borderTopColor: '#E2E8F0',
-    paddingVertical: 14,
+    paddingVertical: 50,
   },
   meniGumb: {
     flex: 1,
