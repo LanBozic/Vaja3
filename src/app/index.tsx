@@ -41,11 +41,50 @@ export default function App() {
     setDatum('');
   };
 
+  const jeVNaslednjemTednu = (datumStr: string) => {
+    const danes = new Date();
+    danes.setHours(0, 0, 0, 0);
+    const ciljniDatum = new Date(datumStr);
+    const cez7Dni = new Date();
+    cez7Dni.setDate(danes.getDate() + 7);
+
+    return ciljniDatum >= danes && ciljniDatum <= cez7Dni;
+  };
+
+  const prihodnjeOcene = obveznosti.filter(
+    (o) => o.tip === 'Ocena' && jeVNaslednjemTednu(o.datum)
+  );
+  const sportniDnevi = obveznosti.filter((o) => o.tip === 'Sportni dan');
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.vsebina}>
         {aktivniZavihek === 'domaca' ? (
-          <Text style={styles.naslov}>Pregled Šolskih Obveznosti</Text>
+          <View>
+            <Text style={styles.naslov}>Pregled Šolskih Obveznosti</Text>
+
+            <Text style={styles.podnaslov}>Prihodnje ocene v naslednjem tednu</Text>
+            {prihodnjeOcene.length === 0 ? (
+              <Text>Ni napovedanih ocen.</Text>
+            ) : (
+              prihodnjeOcene.map((item) => (
+                <Text key={item.id}>
+                  • {item.naslov} ({item.datum})
+                </Text>
+              ))
+            )}
+
+            <Text style={styles.podnaslov}>Športni dnevi</Text>
+            {sportniDnevi.length === 0 ? (
+              <Text>Ni napovedanih športnih dni.</Text>
+            ) : (
+              sportniDnevi.map((item) => (
+                <Text key={item.id}>
+                  • {item.naslov} ({item.datum})
+                </Text>
+              ))
+            )}
+          </View>
         ) : (
           <View>
             <Text style={styles.naslov}>Dodajanje Obveznosti</Text>
