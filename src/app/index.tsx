@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, SafeAreaView } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TextInput,
+  TouchableOpacity,
+  SafeAreaView,
+} from 'react-native';
 
 export interface Obveznost {
   id: string;
@@ -12,13 +19,86 @@ export default function App() {
   const [aktivniZavihek, setAktivniZavihek] = useState<'domaca' | 'dodajanje'>('domaca');
   const [obveznosti, setObveznosti] = useState<Obveznost[]>([]);
 
+  const [naslov, setNaslov] = useState('');
+  const [tip, setTip] = useState<'Ocena' | 'Sportni dan'>('Ocena');
+  const [datum, setDatum] = useState('');
+
+  const dodajObveznost = () => {
+    if (!naslov.trim() || !datum.trim()) {
+      alert('Prosim vnesi naslov in datum!');
+      return;
+    }
+
+    const nova: Obveznost = {
+      id: Date.now().toString(),
+      naslov: naslov.trim(),
+      tip,
+      datum: datum.trim(),
+    };
+
+    setObveznosti([...obveznosti, nova]);
+    setNaslov('');
+    setDatum('');
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.vsebina}>
         {aktivniZavihek === 'domaca' ? (
           <Text style={styles.naslov}>Pregled Šolskih Obveznosti</Text>
         ) : (
-          <Text style={styles.naslov}>Dodajanje Obveznosti</Text>
+          <View>
+            <Text style={styles.naslov}>Dodajanje Obveznosti</Text>
+
+            <TextInput
+              style={styles.vnosnoPolje}
+              placeholder="Naslov"
+              value={naslov}
+              onChangeText={setNaslov}
+            />
+
+            <View style={styles.vrsticaGumbov}>
+              <TouchableOpacity
+                style={[styles.gumbTip, tip === 'Ocena' && styles.gumbTipAktiven]}
+                onPress={() => setTip('Ocena')}
+              >
+                <Text style={tip === 'Ocena' ? styles.besediloAktivno : styles.besediloTip}>
+                  Ocena
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.gumbTip, tip === 'Sportni dan' && styles.gumbTipAktiven]}
+                onPress={() => setTip('Sportni dan')}
+              >
+                <Text style={tip === 'Sportni dan' ? styles.besediloAktivno : styles.besediloTip}>
+                  Sportni dan
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <TextInput
+              style={styles.vnosnoPolje}
+              placeholder="Datum (YYYY-MM-DD)"
+              value={datum}
+              onChangeText={setDatum}
+            />
+
+            <TouchableOpacity style={styles.gumbDodaj} onPress={dodajObveznost}>
+              <Text style={styles.besediloAktivno}>Dodaj</Text>
+            </TouchableOpacity>
+
+            <Text style={styles.podnaslov}>Vse aktivnosti</Text>
+            {obveznosti.length === 0 ? (
+              <Text>Ni dodanih aktivnosti.</Text>
+            ) : (
+              obveznosti.map((item) => (
+                <Text key={item.id}>
+                  • [{item.tip}] {item.naslov} – {item.datum}
+                </Text>
+              ))
+            )}
+          </View>
         )}
       </View>
 
@@ -52,6 +132,52 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
     textAlign: 'center',
+    marginBottom: 16,
+  },
+  podnaslov: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginTop: 20,
+    marginBottom: 8,
+  },
+  vnosnoPolje: {
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    borderRadius: 6,
+    padding: 10,
+    marginBottom: 12,
+    backgroundColor: '#FFFFFF',
+  },
+  vrsticaGumbov: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 12,
+  },
+  gumbTip: {
+    flex: 1,
+    padding: 10,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#2196F3',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+  },
+  gumbTipAktiven: {
+    backgroundColor: '#2196F3',
+  },
+  besediloTip: {
+    color: '#2196F3',
+    fontWeight: 'bold',
+  },
+  besediloAktivno: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+  },
+  gumbDodaj: {
+    backgroundColor: '#22C55E',
+    padding: 12,
+    borderRadius: 6,
+    alignItems: 'center',
   },
   spodnjiMeni: {
     flexDirection: 'row',
