@@ -5,6 +5,7 @@ import {
   View,
   TextInput,
   TouchableOpacity,
+  ScrollView,
   SafeAreaView,
 } from 'react-native';
 
@@ -26,6 +27,11 @@ export default function App() {
   const dodajObveznost = () => {
     if (!naslov.trim() || !datum.trim()) {
       alert('Prosim vnesi naslov in datum!');
+      return;
+    }
+
+    if (isNaN(new Date(datum.trim()).getTime())) {
+      alert('Prosim vnesi veljaven datum (YYYY-MM-DD)!');
       return;
     }
 
@@ -58,88 +64,101 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.vsebina}>
+      <ScrollView contentContainerStyle={styles.vsebina}>
         {aktivniZavihek === 'domaca' ? (
           <View>
-            <Text style={styles.naslov}>Pregled Šolskih Obveznosti</Text>
+            <Text style={styles.glavniNaslov}>Pregled Šolskih Obveznosti</Text>
 
-            <Text style={styles.podnaslov}>Prihodnje ocene v naslednjem tednu</Text>
-            {prihodnjeOcene.length === 0 ? (
-              <Text>Ni napovedanih ocen.</Text>
-            ) : (
-              prihodnjeOcene.map((item) => (
-                <Text key={item.id}>
-                  • {item.naslov} ({item.datum})
-                </Text>
-              ))
-            )}
+            <View style={styles.kartica}>
+              <Text style={styles.naslovKartice}>Prihodnje ocene v naslednjem tednu</Text>
+              {prihodnjeOcene.length === 0 ? (
+                <Text style={styles.praznoBesedilo}>Ni napovedanih ocen.</Text>
+              ) : (
+                prihodnjeOcene.map((item) => (
+                  <Text key={item.id} style={styles.postavka}>
+                    • {item.naslov} ({item.datum})
+                  </Text>
+                ))
+              )}
+            </View>
 
-            <Text style={styles.podnaslov}>Športni dnevi</Text>
-            {sportniDnevi.length === 0 ? (
-              <Text>Ni napovedanih športnih dni.</Text>
-            ) : (
-              sportniDnevi.map((item) => (
-                <Text key={item.id}>
-                  • {item.naslov} ({item.datum})
-                </Text>
-              ))
-            )}
+            <View style={styles.kartica}>
+              <Text style={styles.naslovKartice}>Športni dnevi</Text>
+              {sportniDnevi.length === 0 ? (
+                <Text style={styles.praznoBesedilo}>Ni napovedanih športnih dni.</Text>
+              ) : (
+                sportniDnevi.map((item) => (
+                  <Text key={item.id} style={styles.postavka}>
+                    • {item.naslov} ({item.datum})
+                  </Text>
+                ))
+              )}
+            </View>
           </View>
         ) : (
           <View>
-            <Text style={styles.naslov}>Dodajanje Obveznosti</Text>
+            <Text style={styles.glavniNaslov}>Dodajanje Obveznosti</Text>
 
-            <TextInput
-              style={styles.vnosnoPolje}
-              placeholder="Naslov"
-              value={naslov}
-              onChangeText={setNaslov}
-            />
+            <View style={styles.kartica}>
+              <TextInput
+                style={styles.vnosnoPolje}
+                placeholder="Naslov"
+                value={naslov}
+                onChangeText={setNaslov}
+              />
 
-            <View style={styles.vrsticaGumbov}>
-              <TouchableOpacity
-                style={[styles.gumbTip, tip === 'Ocena' && styles.gumbTipAktiven]}
-                onPress={() => setTip('Ocena')}
-              >
-                <Text style={tip === 'Ocena' ? styles.besediloAktivno : styles.besediloTip}>
-                  Ocena
-                </Text>
-              </TouchableOpacity>
+              <View style={styles.vrsticaGumbov}>
+                <TouchableOpacity
+                  style={[styles.gumbTip, tip === 'Ocena' && styles.gumbTipAktiven]}
+                  onPress={() => setTip('Ocena')}
+                >
+                  <Text style={[styles.besediloTip, tip === 'Ocena' && styles.besediloTipAktivno]}>
+                    Ocena
+                  </Text>
+                </TouchableOpacity>
 
-              <TouchableOpacity
-                style={[styles.gumbTip, tip === 'Sportni dan' && styles.gumbTipAktiven]}
-                onPress={() => setTip('Sportni dan')}
-              >
-                <Text style={tip === 'Sportni dan' ? styles.besediloAktivno : styles.besediloTip}>
-                  Sportni dan
-                </Text>
+                <TouchableOpacity
+                  style={[styles.gumbTip, tip === 'Sportni dan' && styles.gumbTipAktiven]}
+                  onPress={() => setTip('Sportni dan')}
+                >
+                  <Text
+                    style={[
+                      styles.besediloTip,
+                      tip === 'Sportni dan' && styles.besediloTipAktivno,
+                    ]}
+                  >
+                    Sportni dan
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              <TextInput
+                style={styles.vnosnoPolje}
+                placeholder="Datum (YYYY-MM-DD)"
+                value={datum}
+                onChangeText={setDatum}
+              />
+
+              <TouchableOpacity style={styles.gumbDodaj} onPress={dodajObveznost}>
+                <Text style={styles.besediloDodaj}>Dodaj</Text>
               </TouchableOpacity>
             </View>
 
-            <TextInput
-              style={styles.vnosnoPolje}
-              placeholder="Datum (YYYY-MM-DD)"
-              value={datum}
-              onChangeText={setDatum}
-            />
-
-            <TouchableOpacity style={styles.gumbDodaj} onPress={dodajObveznost}>
-              <Text style={styles.besediloAktivno}>Dodaj</Text>
-            </TouchableOpacity>
-
-            <Text style={styles.podnaslov}>Vse aktivnosti</Text>
-            {obveznosti.length === 0 ? (
-              <Text>Ni dodanih aktivnosti.</Text>
-            ) : (
-              obveznosti.map((item) => (
-                <Text key={item.id}>
-                  • [{item.tip}] {item.naslov} – {item.datum}
-                </Text>
-              ))
-            )}
+            <View style={styles.kartica}>
+              <Text style={styles.naslovKartice}>Vse aktivnosti</Text>
+              {obveznosti.length === 0 ? (
+                <Text style={styles.praznoBesedilo}>Ni dodanih aktivnosti.</Text>
+              ) : (
+                obveznosti.map((item) => (
+                  <Text key={item.id} style={styles.postavka}>
+                    • [{item.tip}] {item.naslov} – {item.datum}
+                  </Text>
+                ))
+              )}
+            </View>
           </View>
         )}
-      </View>
+      </ScrollView>
 
       <View style={styles.spodnjiMeni}>
         <TouchableOpacity style={styles.meniGumb} onPress={() => setAktivniZavihek('domaca')}>
@@ -164,20 +183,39 @@ const styles = StyleSheet.create({
     backgroundColor: '#F3F5F8',
   },
   vsebina: {
-    flex: 1,
     padding: 16,
+    paddingBottom: 80,
   },
-  naslov: {
+  glavniNaslov: {
     fontSize: 20,
     fontWeight: 'bold',
+    color: '#1E293B',
     textAlign: 'center',
-    marginBottom: 16,
+    marginVertical: 16,
   },
-  podnaslov: {
-    fontSize: 16,
+  kartica: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 8,
+    padding: 16,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  naslovKartice: {
+    fontSize: 15,
     fontWeight: 'bold',
-    marginTop: 20,
+    color: '#1E293B',
     marginBottom: 8,
+  },
+  praznoBesedilo: {
+    fontStyle: 'italic',
+    color: '#94A3B8',
+    fontSize: 13,
+  },
+  postavka: {
+    fontSize: 14,
+    color: '#334155',
+    marginTop: 4,
   },
   vnosnoPolje: {
     borderWidth: 1,
@@ -185,6 +223,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     padding: 10,
     marginBottom: 12,
+    fontSize: 14,
     backgroundColor: '#FFFFFF',
   },
   vrsticaGumbov: {
@@ -194,7 +233,7 @@ const styles = StyleSheet.create({
   },
   gumbTip: {
     flex: 1,
-    padding: 10,
+    paddingVertical: 10,
     borderRadius: 6,
     borderWidth: 1,
     borderColor: '#2196F3',
@@ -207,16 +246,21 @@ const styles = StyleSheet.create({
   besediloTip: {
     color: '#2196F3',
     fontWeight: 'bold',
+    fontSize: 13,
   },
-  besediloAktivno: {
+  besediloTipAktivno: {
     color: '#FFFFFF',
-    fontWeight: 'bold',
   },
   gumbDodaj: {
     backgroundColor: '#22C55E',
-    padding: 12,
+    paddingVertical: 12,
     borderRadius: 6,
     alignItems: 'center',
+  },
+  besediloDodaj: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 14,
   },
   spodnjiMeni: {
     flexDirection: 'row',
